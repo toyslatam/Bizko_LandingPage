@@ -36,6 +36,7 @@
   document.querySelectorAll(".faq-item").forEach(function (item) {
     var q = item.querySelector(".faq-q");
     var a = item.querySelector(".faq-a");
+    q.setAttribute("aria-expanded", "false");
     q.addEventListener("click", function () {
       var isOpen = item.classList.contains("open");
       // close others
@@ -43,48 +44,71 @@
         if (o !== item) {
           o.classList.remove("open");
           o.querySelector(".faq-a").style.maxHeight = null;
+          o.querySelector(".faq-q").setAttribute("aria-expanded", "false");
         }
       });
       if (isOpen) {
         item.classList.remove("open");
         a.style.maxHeight = null;
+        q.setAttribute("aria-expanded", "false");
       } else {
         item.classList.add("open");
         a.style.maxHeight = a.scrollHeight + "px";
+        q.setAttribute("aria-expanded", "true");
       }
     });
   });
 
-  /* ---- Demo module switcher ---- */
+  /* ---- Demo module switcher (with ARIA tabs) ---- */
   var tabs = document.querySelectorAll(".demo__tab");
   tabs.forEach(function (tab) {
+    var target = tab.getAttribute("data-demo");
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", target);
+    tab.setAttribute("aria-selected", tab.classList.contains("active") ? "true" : "false");
+    var panel = document.getElementById(target);
+    if (panel) panel.setAttribute("role", "tabpanel");
     tab.addEventListener("click", function () {
-      var target = tab.getAttribute("data-demo");
-      tabs.forEach(function (t) { t.classList.remove("active"); });
+      tabs.forEach(function (t) { t.classList.remove("active"); t.setAttribute("aria-selected", "false"); });
       tab.classList.add("active");
+      tab.setAttribute("aria-selected", "true");
       document.querySelectorAll(".demo__panel").forEach(function (p) {
         p.classList.toggle("active", p.id === target);
       });
     });
   });
 
-  /* ---- Pricing month/year toggle ---- */
+  /* ---- Pricing: single source of truth (config) + month/year toggle ---- */
+  var PLANS = (window.BIZKO_CONFIG && window.BIZKO_CONFIG.plans) || null;
+  function applyPrices(cycle) {
+    var key = cycle === "year" ? "y" : "m";
+    // Big plan numbers (cards)
+    document.querySelectorAll(".plan__price .amt[data-plan]").forEach(function (amt) {
+      var plan = amt.getAttribute("data-plan");
+      var v = (PLANS && PLANS[plan]) ? PLANS[plan][key]
+            : amt.getAttribute(cycle === "year" ? "data-y" : "data-m");
+      if (v != null) amt.textContent = v;
+    });
+    // Comparison-table headers — kept in sync so prices never diverge
+    document.querySelectorAll(".pprice[data-plan]").forEach(function (p) {
+      var plan = p.getAttribute("data-plan");
+      if (PLANS && PLANS[plan]) p.textContent = "US$" + PLANS[plan][key] + "/mes";
+    });
+    document.querySelectorAll("[data-note-month]").forEach(function (n) {
+      n.style.display = cycle === "year" ? "none" : "";
+    });
+    document.querySelectorAll("[data-note-year]").forEach(function (n) {
+      n.style.display = cycle === "year" ? "" : "none";
+    });
+  }
+  applyPrices("month"); // on load: prices come from config
   var cycleBtns = document.querySelectorAll(".pricing-toggle button");
   cycleBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       var cycle = btn.getAttribute("data-cycle");
       cycleBtns.forEach(function (b) { b.classList.remove("active"); });
       btn.classList.add("active");
-      document.querySelectorAll(".plan__price .amt").forEach(function (amt) {
-        var v = cycle === "year" ? amt.getAttribute("data-y") : amt.getAttribute("data-m");
-        if (v) amt.textContent = v;
-      });
-      document.querySelectorAll("[data-note-month]").forEach(function (n) {
-        n.style.display = cycle === "year" ? "none" : "";
-      });
-      document.querySelectorAll("[data-note-year]").forEach(function (n) {
-        n.style.display = cycle === "year" ? "" : "none";
-      });
+      applyPrices(cycle);
     });
   });
 
@@ -154,18 +178,19 @@
   })();
 
   /* ---- Contact: WhatsApp + email + form ----
-     Edit these two values with the real business contact.        */
-  var BIZKO_WA = "573116521878";          // WhatsApp (solo dígitos, con código de país, sin +)
-  var BIZKO_EMAIL = "holabizkoapp@outlook.com";     // Correo de contacto
+     Values come from assets/config.js (window.BIZKO_CONFIG).        */
+  var CFG = window.BIZKO_CONFIG || {};
+  var BIZKO_WA = CFG.whatsapp || "573116521878";          // fallback por si falta config
+  var BIZKO_EMAIL = CFG.email || "holabizkoapp@outlook.com";
 
   (function () {
     function waLink(text) {
-      return "https://wa.me/" + BIZKO_WA + "?text=" + encodeURIComponent(text || "Hola bizko 👋 Quiero empezar con mi negocio.");
+      return "https://wa.me/" + BIZKO_WA + "?text=" + encodeURIComponent(text || CFG.waText || "Hola bizko 👋 Quiero empezar con mi negocio.");
     }
     function mailLink(subject, body) {
       return "mailto:" + BIZKO_EMAIL +
-        "?subject=" + encodeURIComponent(subject || "Quiero conocer bizko") +
-        "&body=" + encodeURIComponent(body || "Hola, me interesa bizko para mi negocio.");
+        "?subject=" + encodeURIComponent(subject || CFG.mailSubject || "Quiero conocer bizko") +
+        "&body=" + encodeURIComponent(body || CFG.mailBody || "Hola, me interesa bizko para mi negocio.");
     }
     // Wire direct-contact links
     document.querySelectorAll(".js-wa").forEach(function (a) { a.setAttribute("href", waLink()); a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); });

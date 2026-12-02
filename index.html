@@ -144,7 +144,7 @@
         </span>
         Bizko
       </a>
-      <ul class="nav__links">
+      <ul class="nav__links" id="navLinks">
         <li><a href="#modulos">Producto</a></li>
         <li><a href="#negocios">Para quién</a></li>
         <li><a href="#ia">IA</a></li>
@@ -157,7 +157,7 @@
         <a href="#" class="nav__wa js-wa"><svg><use href="#i-whatsapp"/></svg> WhatsApp</a>
         <a href="#contacto" class="btn btn-primary">Comenzar gratis</a>
       </div>
-      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks">
         <span></span><span></span><span></span>
       </button>
     </nav>
@@ -1066,7 +1066,7 @@
       <div class="plan">
         <div class="plan__name">Básico</div>
         <p class="plan__desc">Para comenzar a ordenar y vender.</p>
-        <div class="plan__price"><span class="cur">US$</span><span class="amt" data-m="5" data-y="4">5</span><span class="per">/mes</span></div>
+        <div class="plan__price"><span class="cur">US$</span><span class="amt" data-plan="basico" data-m="5" data-y="4">5</span><span class="per">/mes</span></div>
         <p class="plan__note" data-note-year style="display:none">Facturado anualmente</p>
         <p class="plan__note" data-note-month>Facturación mensual</p>
         <a href="#contacto" class="btn btn-ghost btn-block">Comenzar gratis</a>
@@ -1082,7 +1082,7 @@
         <div class="plan__flag">★ Recomendado</div>
         <div class="plan__name">Negocio</div>
         <p class="plan__desc">Para negocios que quieren vender más.</p>
-        <div class="plan__price"><span class="cur">US$</span><span class="amt" data-m="9" data-y="7">9</span><span class="per">/mes</span></div>
+        <div class="plan__price"><span class="cur">US$</span><span class="amt" data-plan="negocio" data-m="9" data-y="7">9</span><span class="per">/mes</span></div>
         <p class="plan__note" data-note-year style="display:none">Facturado anualmente</p>
         <p class="plan__note" data-note-month>Facturación mensual</p>
         <a href="#contacto" class="btn btn-primary btn-block">Comenzar gratis</a>
@@ -1098,7 +1098,7 @@
       <div class="plan">
         <div class="plan__name">Pro</div>
         <p class="plan__desc">Para mayor capacidad y automatización.</p>
-        <div class="plan__price"><span class="cur">US$</span><span class="amt" data-m="20" data-y="16">20</span><span class="per">/mes</span></div>
+        <div class="plan__price"><span class="cur">US$</span><span class="amt" data-plan="pro" data-m="20" data-y="16">20</span><span class="per">/mes</span></div>
         <p class="plan__note" data-note-year style="display:none">Facturado anualmente</p>
         <p class="plan__note" data-note-month>Facturación mensual</p>
         <a href="#contacto" class="btn btn-ghost btn-block">Comenzar gratis</a>
@@ -1166,9 +1166,9 @@
         <thead>
           <tr>
             <th>Funciones</th>
-            <th><span class="pname">Básico</span><span class="pprice">US$5/mes</span></th>
-            <th class="featured-col"><span class="pname">Negocio</span><span class="pprice">US$9/mes</span></th>
-            <th><span class="pname">Pro</span><span class="pprice">US$20/mes</span></th>
+            <th><span class="pname">Básico</span><span class="pprice" data-plan="basico">US$5/mes</span></th>
+            <th class="featured-col"><span class="pname">Negocio</span><span class="pprice" data-plan="negocio">US$9/mes</span></th>
+            <th><span class="pname">Pro</span><span class="pprice" data-plan="pro">US$20/mes</span></th>
           </tr>
         </thead>
         <tbody>
@@ -1386,6 +1386,7 @@
   <a href="#contacto" class="btn btn-primary btn-block btn-lg">Comenzar gratis</a>
 </div>
 
+<script src="assets/config.js" defer></script>
 <script src="assets/script.js" defer></script>
 </body>
 </html>
